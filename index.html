@@ -211,7 +211,7 @@ tbody tr:hover{background:var(--panel2)}
       <button data-v="fallas"><span class="ic">⚠</span> Fallas</button>
       <button data-v="remoto"><span class="ic">⟳</span> Diagnóstico remoto</button>
     </nav>
-    <div class="foot"><span class="dotlive"></span>En vivo · CAN 500 kbit/s<br>Demo Paz Services · 2026</div>
+    <div class="foot"><span class="dotlive"></span>En vivo · CAN 500 kbit/s · Solo lectura<br>Demo Paz Services · 2026</div>
   </aside>
 
   <main class="main">
@@ -225,7 +225,7 @@ tbody tr:hover{background:var(--panel2)}
       <div class="grid two" style="margin-top:14px">
         <div class="card">
           <h3>Estado de la flota</h3><div class="sub">Toca un camión para ver su detalle</div>
-          <table><thead><tr><th>Camión</th><th>Patente</th><th>Chofer</th><th>Ruta</th><th>Estado</th><th>Score</th></tr></thead>
+          <table><thead><tr><th>Camión</th><th>Patente</th><th>Chofer</th><th>Ruta</th><th>Estado</th><th>Puntaje</th></tr></thead>
           <tbody id="fleetRows"></tbody></table>
         </div>
         <div class="card mapwrap">
@@ -246,8 +246,8 @@ tbody tr:hover{background:var(--panel2)}
       <div class="top"><div><h1>Conductor Experto</h1><p>Puntaje de conducción eficiente y segura por chofer</p></div>
         <div class="chip">Últimos 7 días</div></div>
       <div class="grid three">
-        <div class="card"><h3>Ranking de choferes</h3><div class="sub">Score global 0–100</div>
-          <table><thead><tr><th>Chofer</th><th>Score</th><th>Tendencia</th></tr></thead><tbody id="drvRows"></tbody></table>
+        <div class="card"><h3>Ranking de choferes</h3><div class="sub">Puntaje global 0–100</div>
+          <table><thead><tr><th>Chofer</th><th>Puntaje</th><th>Tendencia</th></tr></thead><tbody id="drvRows"></tbody></table>
         </div>
         <div class="card" id="drvDetail"></div>
         <div class="card" id="drvEco"></div>
@@ -260,7 +260,7 @@ tbody tr:hover{background:var(--panel2)}
     <section class="view" id="v-telemetria">
       <div class="top"><div><h1>Telemetría en vivo</h1><p id="telTruck">Actros 2645 · JTSV·34 · R. Fuentes</p></div>
         <div class="chip"><span class="dotlive"></span><span id="telms">leyendo…</span></div></div>
-      <div class="card"><h3>Medidores del motor (MCM)</h3><div class="sub">Istwerte leídos en vivo — nombres y unidades reales del CBF</div>
+      <div class="card"><h3>Medidores del motor (MCM)</h3><div class="sub">Valores reales del motor, leídos en vivo por CAN</div>
         <div class="grid gauges" id="gauges"></div></div>
       <div class="grid two" style="margin-top:14px">
         <div class="card"><h3>RPM y velocidad · última hora</h3><div class="sub">1 muestra/min</div>
@@ -276,7 +276,7 @@ tbody tr:hover{background:var(--panel2)}
 
     <!-- FALLAS -->
     <section class="view" id="v-fallas">
-      <div class="top"><div><h1>Captura de fallas</h1><p>Códigos DTC leídos de todos los módulos — activos e históricos</p></div>
+      <div class="top"><div><h1>Captura de fallas</h1><p>Camión <b id="faultTruck" style="color:var(--ink)">—</b> · códigos DTC de todos los módulos (activos e históricos)</p></div>
         <div class="chip" id="faultCount">—</div></div>
       <div class="grid tiles" id="faultKpis" style="margin-bottom:14px"></div>
       <div class="card">
@@ -284,7 +284,7 @@ tbody tr:hover{background:var(--panel2)}
         <table><thead><tr><th>Código</th><th>Módulo</th><th>Descripción</th><th>Tipo</th><th>Estado</th></tr></thead>
         <tbody id="faultRows"></tbody></table>
       </div>
-      <div class="note">Cada código viene con su descripción y "freeze-frame" (los datos del motor en el momento de la falla).
+      <div class="note">Cada código viene con su descripción y la "foto del momento" (los datos del motor cuando apareció la falla).
         Formato J1939 SPN/FMI en frenos; descripción Mercedes en motor. Lectura: sesión 10 03 + servicio 18 02.</div>
     </section>
 
@@ -296,7 +296,7 @@ tbody tr:hover{background:var(--panel2)}
       <div class="callout">
         <div>
           <div class="k">Caso detectado</div>
-          <div style="margin-top:6px;font-size:15px"><b>Catalyst-Temperature-Sensor, Signal Not Plausible</b> — módulo MCM (motor)</div>
+          <div style="margin-top:6px;font-size:15px"><b>Sensor de temperatura del catalizador — señal no plausible</b> — módulo MCM (motor)</div>
           <div class="muted" style="margin-top:4px;font-size:13px">Falla <b>intermitente</b>: aparece y se borra sola. En el taller el motor está frío y no la gatilla. La telemetría la cazó <b>7 veces</b> en el último viaje.</div>
         </div>
       </div>
@@ -355,22 +355,22 @@ const DRIVERS=[
 ];
 /* fallas reales (extraídas de los CBF del Actros) */
 const FAULTS=[
-  {code:"SPN 522500 / FMI 3",mod:"EBS · Frenos",desc:"Electronic Pressure Control Eje 1 izq — tensión sobre lo normal / corto a positivo",t:"Histórico",st:"warn"},
-  {code:"SPN 520203 / FMI 9",mod:"EBS · Frenos",desc:"Brake CAN — tasa de actualización anormal",t:"Intermitente",st:"warn"},
-  {code:"MCM · SCR",desc:"Catalyst-Temperature-Sensor, Signal Not Plausible",mod:"MCM · Motor",t:"Intermitente",st:"crit"},
-  {code:"MCM · SCR",desc:"SCR-Reductant-Pipe-Heating, Open Circuit (leitungsbruch)",mod:"MCM · Motor",t:"Histórico",st:"warn"},
-  {code:"MCM · NOx",desc:"NOx-Sensor, Emission Threshold 1 Exceeded",mod:"MCM · Motor",t:"Activo",st:"warn"},
-  {code:"ACM",desc:"DEF Temperature — rango de señal",mod:"ACM · Postratamiento",t:"Histórico",st:"ok"},
+  {code:"SPN 522500 / FMI 3",mod:"EBS · Frenos",desc:"Control electrónico de presión, eje 1 izq. — tensión sobre lo normal / corto a positivo",t:"Histórico",st:"warn"},
+  {code:"SPN 520203 / FMI 9",mod:"EBS · Frenos",desc:"CAN de frenos — tasa de actualización anormal",t:"Intermitente",st:"warn"},
+  {code:"MCM · SCR",desc:"Sensor de temperatura del catalizador — señal no plausible",mod:"MCM · Motor",t:"Intermitente",st:"crit"},
+  {code:"MCM · SCR",desc:"Calefacción de la línea de AdBlue (SCR) — circuito abierto",mod:"MCM · Motor",t:"Histórico",st:"warn"},
+  {code:"MCM · NOx",desc:"Sensor de NOx — umbral de emisiones 1 superado",mod:"MCM · Motor",t:"Activo",st:"warn"},
+  {code:"ACM",desc:"Temperatura de AdBlue — fuera de rango",mod:"ACM · Postratamiento",t:"Histórico",st:"ok"},
 ];
 /* medidores en vivo — nombres y unidades REALES del CBF (MR201T/MCM) */
 const GA=[
-  {k:"rpm",  lab:"Engine Speed",       u:"rpm", min:0,max:2500,warn:2200,fmt:v=>Math.round(v)},
+  {k:"rpm",  lab:"Régimen del motor",  u:"rpm", min:0,max:2500,warn:2200,fmt:v=>Math.round(v)},
   {k:"spd",  lab:"Velocidad",          u:"km/h",min:0,max:120, warn:95,  fmt:v=>Math.round(v)},
-  {k:"cool", lab:"Coolant Temperature",u:"°C",  min:40,max:120,warn:104, fmt:v=>Math.round(v)},
-  {k:"oil",  lab:"Oil Pressure",       u:"bar", min:0,max:7,   warn:6.2, fmt:v=>v.toFixed(1),lo:1.2},
-  {k:"boost",lab:"Charge Air Pressure",u:"bar", min:0,max:3,   warn:2.6, fmt:v=>v.toFixed(2)},
-  {k:"def",  lab:"DEF Temperature",    u:"°C",  min:-20,max:90, warn:80,  fmt:v=>Math.round(v)},
-  {k:"volt", lab:"Battery Voltage",    u:"V",   min:20,max:30,  warn:29.5,fmt:v=>v.toFixed(1),lo:24},
+  {k:"cool", lab:"Temp. refrigerante", u:"°C",  min:40,max:120,warn:104, fmt:v=>Math.round(v)},
+  {k:"oil",  lab:"Presión de aceite",  u:"bar", min:0,max:7,   warn:6.2, fmt:v=>v.toFixed(1),lo:1.2},
+  {k:"boost",lab:"Presión turbo",      u:"bar", min:0,max:3,   warn:2.6, fmt:v=>v.toFixed(2)},
+  {k:"def",  lab:"Temp. AdBlue",       u:"°C",  min:-20,max:90, warn:80,  fmt:v=>Math.round(v)},
+  {k:"volt", lab:"Voltaje batería",    u:"V",   min:20,max:30,  warn:29.5,fmt:v=>v.toFixed(1),lo:24},
   {k:"fuel", lab:"Nivel combustible",  u:"%",   min:0,max:100,  warn:999, fmt:v=>Math.round(v),lo:12},
 ];
 
@@ -390,7 +390,7 @@ function renderKPIs(){
   const tiles=[
     {lab:"Camiones activos",big:act+"/"+FLEET.length,d:"conectados por CAN",c:"var(--ok)",p:act/FLEET.length},
     {lab:"Con alerta",big:alert,d:"requieren atención",c:"var(--warn)",p:alert/FLEET.length},
-    {lab:"Score de flota",big:avg,d:"conducción eficiente",c:"var(--accent)",p:avg/100},
+    {lab:"Puntaje de flota",big:avg,d:"conducción eficiente",c:"var(--accent)",p:avg/100},
     {lab:"Fallas abiertas",big:nf,d:"en diagnóstico",c:"var(--crit)",p:nf/8},
   ];
   $("#kpis").innerHTML=tiles.map(t=>`<div class="card tile"><div class="lab">${t.lab}</div>
@@ -444,7 +444,7 @@ function drawDriver(){
     </div>`;
   // radar simple
   const vals=[d.ant,100-d.br*3.3,100-d.rev*3.3,100-d.idle*2.8,100-d.spd*4];
-  const lbl=["Anticip.","Frenado","Revs","Ralentí","Velocidad"];
+  const lbl=["Anticip.","Frenado","RPM","Ralentí","Velocidad"];
   const cx=120,cy=120,R=85;let poly="",ax="";
   vals.forEach((v,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;const r=R*clamp(v,0,100)/100;
     poly+=`${cx+r*Math.cos(a)},${cy+r*Math.sin(a)} `;
@@ -452,7 +452,7 @@ function drawDriver(){
       <text x="${cx+(R+14)*Math.cos(a)}" y="${cy+(R+14)*Math.sin(a)+3}" class="axtxt" text-anchor="middle">${lbl[i]}</text>`;});
   let rings="";for(const f of[.33,.66,1]){let p="";for(let i=0;i<5;i++){const a=-Math.PI/2+i*2*Math.PI/5;
     p+=`${cx+R*f*Math.cos(a)},${cy+R*f*Math.sin(a)} `;}rings+=`<polygon points="${p}" fill="none" class="gridln"/>`;}
-  $("#drvEco").innerHTML=`<h3>Perfil de conducción</h3><div class="sub">Score global <b style="color:${avatarColor(d.s)}">${d.s}</b>/100</div>
+  $("#drvEco").innerHTML=`<h3>Perfil de conducción</h3><div class="sub">Puntaje global <b style="color:${avatarColor(d.s)}">${d.s}</b>/100</div>
     <svg viewBox="0 0 240 240" style="width:100%;max-width:260px;display:block;margin:auto">${rings}${ax}
     <polygon points="${poly}" fill="rgba(40,195,240,.18)" stroke="var(--accent)" stroke-width="2"/></svg>`;
 }
@@ -483,12 +483,12 @@ function renderGauges(){
 function updateGauges(){
   for(const g of GA){const el=$(`.gauge[data-k="${g.k}"]`);if(el)el.innerHTML=gaugeSVG(g,live[g.k]);}
   $("#secRows").innerHTML=[
-    ["NOx raw concentration",Math.round(live.nox),"ppm"],
-    ["DOC Temperatur 1",Math.round(live.doc),"°C"],
-    ["Charge Air Temperature",Math.round(rnd(38,46)),"°C"],
-    ["Turbo Speed 1",Math.round(rnd(95000,135000)),"rpm"],
-    ["Requested Torque",Math.round(rnd(900,1700)),"Nm"],
-    ["Fresh Air Mass Flow",Math.round(rnd(380,620)),"kg/h"],
+    ["Concentración de NOx",Math.round(live.nox),"ppm"],
+    ["Temp. catalizador DOC 1",Math.round(live.doc),"°C"],
+    ["Temp. aire de admisión",Math.round(rnd(38,46)),"°C"],
+    ["Régimen del turbo",Math.round(rnd(95000,135000)),"rpm"],
+    ["Par solicitado",Math.round(rnd(900,1700)),"Nm"],
+    ["Caudal de aire fresco",Math.round(rnd(380,620)),"kg/h"],
   ].map(r=>`<tr><td class="muted">${r[0]}</td><td class="mono" style="text-align:right">${r[1]}</td>
     <td class="muted" style="width:46px">${r[2]}</td></tr>`).join("");
   $("#telms").textContent=sel.st==="idle"||sel.st==="crit"?"motor detenido":"leyendo · 500 kbit/s";
@@ -536,7 +536,7 @@ function renderFaults(){
     return `<tr><td style="display:flex;gap:9px;align-items:center"><div class="sev" style="background:${SEV[f.st]}"></div>
       <span class="dtc-code">${f.code}</span></td><td class="muted">${f.mod}</td><td>${f.desc}</td>
       <td><span class="pill ${tp}">${f.t}</span></td>
-      <td>${f.st==="crit"?'<span class="pill p-crit">MIL</span>':f.st==="warn"?'<span class="pill p-warn">Ámbar</span>':'<span class="pill p-ok">OK</span>'}</td></tr>`;}).join("");
+      <td>${f.st==="crit"?'<span class="pill p-crit">Crítica</span>':f.st==="warn"?'<span class="pill p-warn">Ámbar</span>':'<span class="pill p-ok">Normal</span>'}</td></tr>`;}).join("");
 }
 
 /* ---------------- intermitentes ---------------- */
@@ -573,6 +573,7 @@ function drawIntermittent(){
 function go(v){
   $$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  const ft=$("#faultTruck");if(ft)ft.textContent=`${sel.name} · ${sel.plate} · ${sel.driver}`;
   if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);
 }
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.v);});
