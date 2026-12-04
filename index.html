@@ -156,6 +156,33 @@ tbody tr:hover{background:var(--panel2)}
   .nav{flex-direction:row;flex-wrap:wrap;margin:0}
   .two,.three{grid-template-columns:1fr}
 }
+/* tablas: nunca recortan en pantallas chicas — se deslizan de lado si hiciera falta */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* ---- ajuste fino para celulares ---- */
+@media(max-width:560px){
+  .main{padding:16px 13px 46px}
+  .top h1{font-size:21px}
+  .top p{font-size:12.5px}
+  .grid.tiles{grid-template-columns:1fr 1fr}
+  .tile .big{font-size:26px}
+  .tile .lab{font-size:11px}
+  .grid.gauges{grid-template-columns:1fr 1fr;gap:10px}
+  .gauge{padding:10px 2px}
+  .gauge svg{max-width:132px}
+  .gauge .gv{font-size:19px}
+  .gauge .gl{font-size:11.5px}
+  .bars .b{grid-template-columns:92px 1fr 36px;gap:8px;font-size:12px}
+  table{font-size:12.5px}
+  th{padding:8px 6px;font-size:10.5px}
+  td{padding:9px 6px}
+  .card{padding:14px 12px}
+  .card h3{font-size:14.5px}
+  .side{padding:12px 12px 10px}
+  .nav button{padding:8px 10px;font-size:14px}
+  .callout{padding:13px 13px}
+  /* en Flota ocultamos la columna Ruta (la mas ancha) para que Estado y Score queden a la vista */
+  #v-flota table th:nth-child(4), #v-flota table td:nth-child(4){display:none}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -568,6 +595,8 @@ function tick(){
 
 renderKPIs();renderFleet();renderMap();renderDrivers();renderGauges();renderFaults();initTrend();drawIntermittent();
 updateGauges();
+// envolver cada tabla para scroll horizontal seguro en celulares (no recorta columnas)
+$$(".card table").forEach(t=>{if(!t.parentElement.classList.contains("tscroll")){const w=document.createElement("div");w.className="tscroll";t.parentNode.insertBefore(w,t);w.appendChild(t);}});
 go($("#v-"+location.hash.slice(1))?location.hash.slice(1):"flota");
 setInterval(tick,1000);tick();
 </script>
