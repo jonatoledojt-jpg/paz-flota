@@ -41,7 +41,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);
   font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:var(--disp);margin:0;font-weight:600;letter-spacing:.2px;text-wrap:balance}
 .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.app{display:grid;grid-template-columns:230px 1fr;min-height:100%}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100%}
 
 /* ---- barra lateral ---- */
 .side{background:linear-gradient(180deg,#0e1826,#0c141e);border-right:1px solid var(--line);
@@ -67,7 +67,7 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:600;letter-spacing:.2px;te
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(53,192,139,.5)}70%{box-shadow:0 0 0 7px rgba(53,192,139,0)}100%{box-shadow:0 0 0 0 rgba(53,192,139,0)}}
 
 /* ---- contenido ---- */
-.main{padding:22px 26px 60px;max-width:1240px}
+.main{min-width:0;padding:22px 26px 60px;max-width:1240px}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
 .top h1{font-size:25px}
 .top p{margin:3px 0 0;color:var(--ink2);font-size:13.5px}
@@ -153,11 +153,22 @@ tbody tr:hover{background:var(--panel2)}
 @keyframes occp{0%,100%{opacity:1}50%{opacity:.25}}
 .note{color:var(--ink3);font-size:12px;margin-top:14px;line-height:1.5}
 @media(max-width:860px){
-  .app{grid-template-columns:1fr}
-  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}
-  .side .foot{display:none}.brand{padding:4px}
-  .nav{flex-direction:row;flex-wrap:wrap;margin:0}
-  .two,.three{grid-template-columns:1fr}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;height:auto;min-width:0;border-right:0;border-bottom:1px solid var(--line);
+    gap:12px;padding:12px 14px}
+  .side{padding-top:calc(12px + env(safe-area-inset-top,0px));
+    padding-left:calc(14px + env(safe-area-inset-left,0px));
+    padding-right:calc(14px + env(safe-area-inset-right,0px))}
+  .side .foot{display:none}
+  .brand{padding:0;justify-content:center;text-align:left}
+  .brand .emblem{width:48px;height:48px}
+  .nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0}
+  .nav button{min-width:0;min-height:44px;justify-content:center;gap:6px;
+    padding:6px;text-align:center;background:var(--panel);line-height:1.2}
+  .nav button.on,.nav button:hover{background:var(--panel2)}
+  .nav button:focus-visible{outline-offset:-2px}
+  .nav .ic{flex:0 0 16px}
+  .two,.three{grid-template-columns:minmax(0,1fr)}
 }
 /* tablas: nunca recortan en pantallas chicas — se deslizan de lado si hiciera falta */
 .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -180,8 +191,9 @@ tbody tr:hover{background:var(--panel2)}
   td{padding:9px 6px}
   .card{padding:14px 12px}
   .card h3{font-size:14.5px}
-  .side{padding:12px 12px 10px}
-  .nav button{padding:8px 10px;font-size:14px}
+  .nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nav button{font-size:13px}
+  .nav button:last-child{grid-column:1/-1}
   .callout{padding:13px 13px}
   /* en Flota ocultamos la columna Ruta (la mas ancha) para que Estado y Score queden a la vista */
   #v-flota table th:nth-child(4), #v-flota table td:nth-child(4){display:none}
