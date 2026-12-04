@@ -1,8 +1,9 @@
 // PAZ Flota - service worker (cache-first, para que abra sin señal)
-const CACHE = 'paz-flota-v6';
+const CACHE = 'paz-flota-v7';
 const ASSETS = [
   './',
   './index.html',
+  './paz-services-original.png',
   './manifest.json',
   './icon-180.png',
   './icon-192.png',
