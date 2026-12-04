@@ -211,14 +211,14 @@ tbody tr:hover{background:var(--panel2)}
       <button data-v="fallas"><span class="ic">⚠</span> Fallas</button>
       <button data-v="remoto"><span class="ic">⟳</span> Diagnóstico remoto</button>
     </nav>
-    <div class="foot"><span class="dotlive"></span>En vivo · CAN 500 kbit/s · Solo lectura<br>Demo Paz Services · 2026</div>
+    <div class="foot"><span class="dotlive"></span>Modo demo · Solo lectura<br>Paz Services · 2026</div>
   </aside>
 
   <main class="main">
     <!-- FLOTA -->
     <section class="view on" id="v-flota">
       <div class="top">
-        <div><h1>Panel de flota</h1><p>6 camiones Mercedes Actros conectados en tiempo real</p></div>
+        <div><h1>Panel de flota</h1><p>6 camiones Mercedes Actros · flota de demostración</p></div>
         <div class="chip" id="clock">—</div>
       </div>
       <div class="grid tiles" id="kpis"></div>
@@ -253,17 +253,17 @@ tbody tr:hover{background:var(--panel2)}
         <div class="card" id="drvEco"></div>
       </div>
       <div class="note">El score combina frenadas bruscas, sobre-revoluciones, ralentí excesivo, exceso de velocidad y anticipación.
-        Se calcula con los datos reales del motor y frenos leídos por CAN (EEC1, EBS, pedal, velocidad).</div>
+        Los puntajes de esta demostración usan datos simulados.</div>
     </section>
 
     <!-- TELEMETRIA -->
     <section class="view" id="v-telemetria">
-      <div class="top"><div><h1>Telemetría en vivo</h1><p id="telTruck">Actros 2645 · JTSV·34 · R. Fuentes</p></div>
-        <div class="chip"><span class="dotlive"></span><span id="telms">leyendo…</span></div></div>
-      <div class="card"><h3>Medidores del motor (MCM)</h3><div class="sub">Valores reales del motor, leídos en vivo por CAN</div>
+      <div class="top"><div><h1>Telemetría</h1><p id="telTruck">Actros 2645 · JTSV·34 · R. Fuentes</p></div>
+        <div class="chip"><span class="dotlive"></span><span id="telms">Datos simulados</span></div></div>
+      <div class="card"><h3>Medidores del motor (MCM)</h3><div class="sub">Datos simulados · unidades del catálogo de mediciones</div>
         <div class="grid gauges" id="gauges"></div></div>
       <div class="grid two" style="margin-top:14px">
-        <div class="card"><h3>RPM y velocidad · última hora</h3><div class="sub">1 muestra/min</div>
+        <div class="card"><h3>RPM y velocidad · tendencia simulada</h3><div class="sub">Serie ilustrativa</div>
           <svg id="trendChart" class="chart" viewBox="0 0 560 220"></svg>
           <div class="legrow"><span><i style="background:var(--accent)"></i>RPM motor</span>
             <span><i style="background:var(--info)"></i>Velocidad (km/h)</span></div>
@@ -276,26 +276,25 @@ tbody tr:hover{background:var(--panel2)}
 
     <!-- FALLAS -->
     <section class="view" id="v-fallas">
-      <div class="top"><div><h1>Captura de fallas</h1><p>Camión <b id="faultTruck" style="color:var(--ink)">—</b> · códigos DTC de todos los módulos (activos e históricos)</p></div>
+      <div class="top"><div><h1>Captura de fallas</h1><p>Camión <b id="faultTruck" style="color:var(--ink)">—</b> · muestra de códigos DTC</p></div>
         <div class="chip" id="faultCount">—</div></div>
       <div class="grid tiles" id="faultKpis" style="margin-bottom:14px"></div>
       <div class="card">
-        <h3>Diagnóstico de fallas</h3><div class="sub">Códigos reales del Actros (motor MCM, frenos EBS, postratamiento ACM)</div>
+        <h3>Diagnóstico de fallas</h3><div class="sub">Ejemplos de diagnóstico para el vehículo seleccionado</div>
         <table><thead><tr><th>Código</th><th>Módulo</th><th>Descripción</th><th>Tipo</th><th>Estado</th></tr></thead>
         <tbody id="faultRows"></tbody></table>
       </div>
-      <div class="note">Cada código viene con su descripción y la "foto del momento" (los datos del motor cuando apareció la falla).
-        Formato J1939 SPN/FMI en frenos; descripción Mercedes en motor. Lectura: sesión 10 03 + servicio 18 02.</div>
+      <div class="note">Los registros de ejemplo son independientes para cada vehículo.</div>
     </section>
 
     <!-- REMOTO / INTERMITENTES -->
     <section class="view" id="v-remoto">
       <div class="top"><div><h1>Diagnóstico remoto · fallas intermitentes</h1>
-        <p>La falla que no se repite en el taller — capturada en ruta, diagnosticada a distancia</p></div>
+        <p>Caso simulado de una falla que aparece en ruta</p></div>
         <div class="chip">Actros 2645 · JTSV·34</div></div>
       <div class="callout">
         <div>
-          <div class="k">Caso detectado</div>
+          <div class="k">Caso de demostración</div>
           <div style="margin-top:6px;font-size:15px"><b>Sensor de temperatura del catalizador — señal no plausible</b> — módulo MCM (motor)</div>
           <div class="muted" style="margin-top:4px;font-size:13px">Falla <b>intermitente</b>: aparece y se borra sola. En el taller el motor está frío y no la gatilla. La telemetría la cazó <b>7 veces</b> en el último viaje.</div>
         </div>
@@ -353,15 +352,18 @@ const DRIVERS=[
   {n:"D. Vega",s:85,t:"−2",br:19,rev:15,idle:22,spd:11,ant:82},
   {n:"P. Muñoz",s:76,t:"−5",br:28,rev:24,idle:31,spd:19,ant:71},
 ];
-/* fallas reales (extraídas de los CBF del Actros) */
-const FAULTS=[
+/* ejemplos DTC por vehículo */
+const FAULTS_BY_TRUCK={
+  "2645":[
   {code:"SPN 522500 / FMI 3",mod:"EBS · Frenos",desc:"Control electrónico de presión, eje 1 izq. — tensión sobre lo normal / corto a positivo",t:"Histórico",st:"warn"},
   {code:"SPN 520203 / FMI 9",mod:"EBS · Frenos",desc:"CAN de frenos — tasa de actualización anormal",t:"Intermitente",st:"warn"},
   {code:"MCM · SCR",desc:"Sensor de temperatura del catalizador — señal no plausible",mod:"MCM · Motor",t:"Intermitente",st:"crit"},
   {code:"MCM · SCR",desc:"Calefacción de la línea de AdBlue (SCR) — circuito abierto",mod:"MCM · Motor",t:"Histórico",st:"warn"},
   {code:"MCM · NOx",desc:"Sensor de NOx — umbral de emisiones 1 superado",mod:"MCM · Motor",t:"Activo",st:"warn"},
   {code:"ACM",desc:"Temperatura de AdBlue — fuera de rango",mod:"ACM · Postratamiento",t:"Histórico",st:"ok"},
-];
+  ],
+  "3351":[{code:"E309",mod:"Dirección 0x32",desc:"Ejemplo de falla presente; descripción pendiente de validar",t:"Activo",st:"crit"}],
+};
 /* medidores en vivo — nombres y unidades REALES del CBF (MR201T/MCM) */
 const GA=[
   {k:"rpm",  lab:"Régimen del motor",  u:"rpm", min:0,max:2500,warn:2200,fmt:v=>Math.round(v)},
@@ -386,7 +388,7 @@ function renderKPIs(){
   const act=FLEET.filter(t=>t.st!=="idle").length;
   const alert=FLEET.filter(t=>t.st==="warn"||t.st==="crit").length;
   const avg=Math.round(FLEET.reduce((a,t)=>a+t.score,0)/FLEET.length);
-  const nf=FAULTS.filter(f=>f.st!=="ok").length;
+  const nf=Object.values(FAULTS_BY_TRUCK).flat().filter(f=>f.st!=="ok").length;
   const tiles=[
     {lab:"Camiones activos",big:act+"/"+FLEET.length,d:"conectados por CAN",c:"var(--ok)",p:act/FLEET.length},
     {lab:"Con alerta",big:alert,d:"requieren atención",c:"var(--warn)",p:alert/FLEET.length},
@@ -402,7 +404,7 @@ function renderFleet(){
     return `<tr data-id="${t.id}"><td class="truckname">${t.name}</td><td class="mono muted">${t.plate}</td>
       <td>${t.driver}</td><td class="muted">${t.route}</td><td><span class="pill ${c}">${l}</span></td>
       <td class="mono">${t.score}</td></tr>`}).join("");
-  $$("#fleetRows tr").forEach(r=>r.onclick=()=>{sel=FLEET.find(t=>t.id===r.dataset.id);seedLive(sel);
+  $$("#fleetRows tr").forEach(r=>r.onclick=()=>{sel=FLEET.find(t=>t.id===r.dataset.id);seedLive(sel);initTrend();updateGauges();
     $("#telTruck").textContent=`${sel.name} · ${sel.plate} · ${sel.driver}`;go("telemetria");});
 }
 function renderMap(){
@@ -491,7 +493,7 @@ function updateGauges(){
     ["Caudal de aire fresco",Math.round(rnd(380,620)),"kg/h"],
   ].map(r=>`<tr><td class="muted">${r[0]}</td><td class="mono" style="text-align:right">${r[1]}</td>
     <td class="muted" style="width:46px">${r[2]}</td></tr>`).join("");
-  $("#telms").textContent=sel.st==="idle"||sel.st==="crit"?"motor detenido":"leyendo · 500 kbit/s";
+  $("#telms").textContent=sel.st==="idle"||sel.st==="crit"?"Simulación · motor detenido":"Simulación · motor en marcha";
 }
 
 /* ---------------- grafico de tendencia ---------------- */
@@ -511,8 +513,8 @@ function lineChart(svg,series,ymax,ylab){
 }
 let trend;
 function initTrend(){
-  const rpm=[],spd=[];let r=1200,s=70;
-  for(let i=0;i<60;i++){r=clamp(r+rnd(-120,120),700,2100);s=clamp(s+rnd(-8,8),0,105);rpm.push(r);spd.push(s);}
+  const rpm=[],spd=[];let r=sel.base.rpm,s=sel.base.spd;
+  for(let i=0;i<60;i++){r=sel.base.rpm===0?0:clamp(r+rnd(-120,120),700,2100);s=sel.base.spd===0?0:clamp(s+rnd(-8,8),0,105);rpm.push(r);spd.push(s);}
   trend={rpm,spd};drawTrend();
 }
 function drawTrend(){
@@ -525,18 +527,19 @@ function drawTrend(){
 /* ---------------- fallas ---------------- */
 const SEV={ok:"var(--ok)",warn:"var(--warn)",crit:"var(--crit)"};
 function renderFaults(){
-  const act=FAULTS.filter(f=>f.t==="Activo").length,inter=FAULTS.filter(f=>f.t==="Intermitente").length;
-  $("#faultCount").textContent=FAULTS.length+" códigos";
+  const faults=FAULTS_BY_TRUCK[sel.id] ?? [];
+  const act=faults.filter(f=>f.t==="Activo").length,inter=faults.filter(f=>f.t==="Intermitente").length;
+  $("#faultCount").textContent=faults.length+" códigos";
   $("#faultKpis").innerHTML=[
     {lab:"Activas",big:act,c:"var(--crit)"},{lab:"Intermitentes",big:inter,c:"var(--warn)"},
-    {lab:"Históricas",big:FAULTS.filter(f=>f.t==="Histórico").length,c:"var(--ink3)"},
-    {lab:"Módulos con falla",big:3,c:"var(--accent)"},
+    {lab:"Históricas",big:faults.filter(f=>f.t==="Histórico").length,c:"var(--ink3)"},
+    {lab:"Módulos con falla",big:new Set(faults.map(f=>f.mod)).size,c:"var(--accent)"},
   ].map(t=>`<div class="card tile"><div class="lab">${t.lab}</div><div class="big" style="color:${t.c}">${t.big}</div></div>`).join("");
-  $("#faultRows").innerHTML=FAULTS.map(f=>{const tp=f.t==="Activo"?"p-crit":f.t==="Intermitente"?"p-warn":"p-idle";
+  $("#faultRows").innerHTML=faults.map(f=>{const tp=f.t==="Activo"?"p-crit":f.t==="Intermitente"?"p-warn":"p-idle";
     return `<tr><td style="display:flex;gap:9px;align-items:center"><div class="sev" style="background:${SEV[f.st]}"></div>
       <span class="dtc-code">${f.code}</span></td><td class="muted">${f.mod}</td><td>${f.desc}</td>
       <td><span class="pill ${tp}">${f.t}</span></td>
-      <td>${f.st==="crit"?'<span class="pill p-crit">Crítica</span>':f.st==="warn"?'<span class="pill p-warn">Advertencia</span>':'<span class="pill p-ok">Normal</span>'}</td></tr>`;}).join("");
+      <td>${f.st==="crit"?'<span class="pill p-crit">Crítica</span>':f.st==="warn"?'<span class="pill p-warn">Advertencia</span>':'<span class="pill p-ok">Normal</span>'}</td></tr>`; }).join("") || '<tr><td colspan="5" class="muted">Sin códigos de ejemplo para este vehículo.</td></tr>';
 }
 
 /* ---------------- intermitentes ---------------- */
@@ -574,6 +577,7 @@ function go(v){
   $$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
   const ft=$("#faultTruck");if(ft)ft.textContent=`${sel.name} · ${sel.plate} · ${sel.driver}`;
+  if(v==="fallas")renderFaults();
   if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);
 }
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.v);});
@@ -588,13 +592,13 @@ function tick(){
   live.doc=clamp(live.doc+rnd(-8,10),150,380);
   if($("#v-telemetria").classList.contains("on"))updateGauges();
   // avanzar tendencia
-  trend.rpm.push(clamp(trend.rpm.at(-1)+rnd(-120,120),700,2100));trend.rpm.shift();
-  trend.spd.push(clamp(trend.spd.at(-1)+rnd(-8,8),0,105));trend.spd.shift();
+  trend.rpm.push(moving?clamp(trend.rpm.at(-1)+rnd(-120,120),700,2100):0);trend.rpm.shift();
+  trend.spd.push(moving?clamp(trend.spd.at(-1)+rnd(-8,8),0,105):0);trend.spd.shift();
   if($("#v-telemetria").classList.contains("on"))drawTrend();
   const d=new Date();$("#clock").textContent=d.toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
 }
 
-renderKPIs();renderFleet();renderMap();renderDrivers();renderGauges();renderFaults();initTrend();drawIntermittent();
+renderKPIs();renderFleet();renderMap();renderDrivers();renderGauges();initTrend();drawIntermittent();
 updateGauges();
 // envolver cada tabla para scroll horizontal seguro en celulares (no recorta columnas)
 $$(".card table").forEach(t=>{if(!t.parentElement.classList.contains("tscroll")){const w=document.createElement("div");w.className="tscroll";t.parentNode.insertBefore(w,t);w.appendChild(t);}});
