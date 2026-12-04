@@ -187,6 +187,22 @@ tbody tr:hover{background:var(--panel2)}
   #v-flota table th:nth-child(4), #v-flota table td:nth-child(4){display:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#fleetPriority{margin-bottom:14px}
+.priority-list,.fleet-mobile{display:grid;gap:8px}
+.fleet-mobile{display:none}
+.fleet-action{width:100%;display:flex;gap:12px;align-items:center;justify-content:space-between;
+  text-align:left;color:var(--ink);background:var(--bg);border:1px solid var(--line);
+  border-radius:9px;padding:12px;font:inherit;cursor:pointer}
+.fleet-action:hover,.fleet-action:focus-visible,.truck-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fleet-action small{display:block;color:var(--ink2);margin-top:4px}
+.truck-link{font:inherit;color:inherit;background:none;border:0;padding:4px 0;cursor:pointer;text-align:left}
+@media(max-width:560px){
+  .fleet-mobile{display:grid}
+  #fleetTable{display:none}
+  .fleet-action{gap:8px}
+  .fleet-action .pill{flex:none}
+}
 </style>
 </head>
 <body>
@@ -218,15 +234,21 @@ tbody tr:hover{background:var(--panel2)}
         <div><h1>Panel de flota</h1><p>6 camiones Mercedes Actros · flota de demostración</p></div>
         <div class="chip" id="clock">—</div>
       </div>
+      <section class="card" id="fleetPriority" aria-labelledby="priorityTitle">
+        <h3 id="priorityTitle">Atención del taller</h3>
+        <p class="sub">Fallas activas e intermitentes · demostración</p>
+        <div class="priority-list" id="priorityList"></div>
+      </section>
       <div class="grid tiles" id="kpis"></div>
       <div class="grid two" style="margin-top:14px">
         <div class="card">
           <h3>Estado de la flota</h3><div class="sub">Toca un camión para ver su detalle</div>
-          <table><thead><tr><th>Camión</th><th>Patente</th><th>Chofer</th><th>Ruta</th><th>Estado</th><th>Puntaje</th></tr></thead>
-          <tbody id="fleetRows"></tbody></table>
+          <div id="fleetMobile" class="fleet-mobile"></div>
+          <div id="fleetTable"><table><thead><tr><th>Camión</th><th>Patente</th><th>Chofer</th><th>Ruta</th><th>Estado</th><th>Puntaje</th></tr></thead>
+          <tbody id="fleetRows"></tbody></table></div>
         </div>
         <div class="card mapwrap">
-          <h3>Ubicación</h3><div class="sub">Norte de Chile · ruta 5</div>
+          <h3>Ubicación simulada</h3><div class="sub">Norte de Chile · ruta 5</div>
           <svg id="map" viewBox="0 0 300 360" aria-label="Mapa de la flota"></svg>
           <div class="legend">
             <span><i style="background:var(--ok)"></i>En ruta</span>
@@ -255,7 +277,7 @@ tbody tr:hover{background:var(--panel2)}
 
     <!-- TELEMETRIA -->
     <section class="view" id="v-telemetria">
-      <div class="top"><div><h1>Telemetría</h1><p id="telTruck">Actros 2645 · JTSV·34 · R. Fuentes</p></div>
+      <div class="top"><div><h1 tabindex="-1">Telemetría</h1><p id="telTruck">Actros 2645 · JTSV·34 · R. Fuentes</p></div>
         <div class="chip"><span class="dotlive"></span><span id="telms">Datos simulados</span></div></div>
       <div class="card"><h3>Medidores del motor (MCM)</h3><div class="sub">Datos simulados · unidades del catálogo de mediciones</div>
         <div class="grid gauges" id="gauges"></div></div>
@@ -273,7 +295,7 @@ tbody tr:hover{background:var(--panel2)}
 
     <!-- FALLAS -->
     <section class="view" id="v-fallas">
-      <div class="top"><div><h1>Captura de fallas</h1><p>Camión <b id="faultTruck" style="color:var(--ink)">—</b> · muestra de códigos DTC</p></div>
+      <div class="top"><div><h1 tabindex="-1">Captura de fallas</h1><p>Camión <b id="faultTruck" style="color:var(--ink)">—</b> · datos simulados</p></div>
         <div class="chip" id="faultCount">—</div></div>
       <div class="grid tiles" id="faultKpis" style="margin-bottom:14px"></div>
       <div class="card">
@@ -382,28 +404,55 @@ seedLive(sel);
 /* ---------------- flota ---------------- */
 const PILL={ok:["p-ok","En ruta"],warn:["p-warn","Alerta"],crit:["p-crit","Falla activa"],idle:["p-idle","Detenido"]};
 function renderKPIs(){
-  const act=FLEET.filter(t=>t.st!=="idle").length;
+  const moving=FLEET.filter(t=>t.st==="ok"||t.st==="warn").length;
   const alert=FLEET.filter(t=>t.st==="warn"||t.st==="crit").length;
-  const avg=Math.round(FLEET.reduce((a,t)=>a+t.score,0)/FLEET.length);
-  const nf=Object.values(FAULTS_BY_TRUCK).flat().filter(f=>f.st!=="ok").length;
+  const reported=Object.values(FAULTS_BY_TRUCK).flat();
+  const active=reported.filter(f=>f.t==="Activo").length;
+  const intermittent=reported.filter(f=>f.t==="Intermitente").length;
   const tiles=[
-    {lab:"Camiones activos",big:act+"/"+FLEET.length,d:"conectados por CAN",c:"var(--ok)",p:act/FLEET.length},
-    {lab:"Con alerta",big:alert,d:"requieren atención",c:"var(--warn)",p:alert/FLEET.length},
-    {lab:"Puntaje de flota",big:avg,d:"conducción eficiente",c:"var(--accent)",p:avg/100},
-    {lab:"Fallas abiertas",big:nf,d:"en diagnóstico",c:"var(--crit)",p:nf/8},
+    {lab:"Fallas activas",big:active,d:"requieren revisión",c:"var(--crit)",p:active/reported.length},
+    {lab:"Intermitentes",big:intermittent,d:"registradas en la demo",c:"var(--warn)",p:intermittent/reported.length},
+    {lab:"Camiones con alerta",big:alert,d:"en la flota demo",c:"var(--accent)",p:alert/FLEET.length},
+    {lab:"En ruta",big:moving+"/"+FLEET.length,d:"en la flota demo",c:"var(--ok)",p:moving/FLEET.length},
   ];
   $("#kpis").innerHTML=tiles.map(t=>`<div class="card tile"><div class="lab">${t.lab}</div>
     <div class="big">${t.big}</div><div class="d">${t.d}</div>
     <div class="stripe"><i style="width:${Math.round(t.p*100)}%;background:${t.c}"></i></div></div>`).join("");
 }
 function renderFleet(){
-  $("#fleetRows").innerHTML=FLEET.map(t=>{const[c,l]=PILL[t.st];
-    return `<tr data-id="${t.id}"><td class="truckname">${t.name}</td><td class="mono muted">${t.plate}</td>
-      <td>${t.driver}</td><td class="muted">${t.route}</td><td><span class="pill ${c}">${l}</span></td>
-      <td class="mono">${t.score}</td></tr>`}).join("");
-  $$("#fleetRows tr").forEach(r=>r.onclick=()=>{sel=FLEET.find(t=>t.id===r.dataset.id);seedLive(sel);initTrend();updateGauges();
-    $("#telTruck").textContent=`${sel.name} · ${sel.plate} · ${sel.driver}`;go("telemetria");});
+  const severity={crit:0,warn:1,ok:2};
+  const fleet=FLEET.map(truck=>{
+    const faults=(FAULTS_BY_TRUCK[truck.id] ?? [])
+      .filter(f=>f.t==="Activo"||f.t==="Intermitente")
+      .sort((a,b)=>Number(b.t==="Activo")-Number(a.t==="Activo")||severity[a.st]-severity[b.st]);
+    return {truck, fault:faults[0]};
+  });
+  function action({truck,fault},view){
+    const [className,status]=PILL[truck.st];
+    const detail=fault ? fault.desc : "Sin alertas en la demo";
+    const label=view==="fallas" ? fault.t : status;
+    const badge=view==="fallas" ? (fault.t==="Activo"?"p-crit":"p-warn") : className;
+    return '<button type="button" class="fleet-action" data-truck="'+truck.id+'" data-view="'+view+'"><span><strong>'+truck.name+'</strong> · '+truck.plate+'<small>'+detail+'</small></span><span class="pill '+badge+'">'+label+'</span></button>';
+  }
+  const priority=fleet.filter(row=>row.fault)
+    .sort((a,b)=>Number(b.fault.t==="Activo")-Number(a.fault.t==="Activo")||severity[a.fault.st]-severity[b.fault.st]);
+  $("#priorityList").innerHTML=priority.map(row=>action(row,"fallas")).join("") || '<p class="muted">Sin alertas para revisar.</p>';
+  $("#fleetMobile").innerHTML=fleet.map(row=>action(row,"telemetria")).join("");
+  $("#fleetRows").innerHTML=FLEET.map(t=>{
+    const [className,status]=PILL[t.st];
+    return '<tr><td class="truckname"><button type="button" class="truck-link" data-truck="'+t.id+'" data-view="telemetria">'+t.name+'</button></td><td class="mono muted">'+t.plate+'</td><td>'+t.driver+'</td><td class="muted">'+t.route+'</td><td><span class="pill '+className+'">'+status+'</span></td><td class="mono">'+t.score+'</td></tr>';
+  }).join("");
 }
+$("#v-flota").addEventListener("click",e=>{
+  const button=e.target.closest("[data-truck]");
+  if(!button)return;
+  sel=FLEET.find(truck=>truck.id===button.dataset.truck);
+  seedLive(sel);
+  initTrend();
+  updateGauges();
+  go(button.dataset.view);
+  $("#v-"+button.dataset.view+" h1").focus();
+});
 function renderMap(){
   const col={ok:"var(--ok)",warn:"var(--warn)",crit:"var(--crit)",idle:"var(--ink3)"};
   let s=`<path d="M150 8 C120 60 118 120 150 160 C180 210 150 300 150 352" stroke="var(--line)" stroke-width="26" fill="none" stroke-linecap="round"/>
@@ -573,7 +622,7 @@ function drawIntermittent(){
 function go(v){
   $$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
-  const ft=$("#faultTruck");if(ft)ft.textContent=`${sel.name} · ${sel.plate} · ${sel.driver}`;
+  $("#telTruck").textContent=$("#faultTruck").textContent=`${sel.name} · ${sel.plate} · ${sel.driver}`;
   if(v==="fallas")renderFaults();
   if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);
 }
