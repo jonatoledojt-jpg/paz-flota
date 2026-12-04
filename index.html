@@ -48,9 +48,9 @@ h1,h2,h3{font-family:var(--disp);margin:0;font-weight:600;letter-spacing:.2px;te
   padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 6px 16px}
 .brand .emblem{position:relative;flex:none;width:56px;height:56px;overflow:hidden;
-  border-radius:50%;background:#ab2933;box-shadow:0 0 0 1px rgba(255,255,255,.16)}
+  border-radius:50%;background:#174058;box-shadow:0 0 0 1px #346079}
 .brand .emblem img{position:absolute;display:block;width:127.055%;max-width:none;height:auto;
-  left:-10.45%;top:-7.36%;filter:saturate(.64) brightness(.91)}
+  left:-10.45%;top:-7.36%;filter:url(#paz-logo-palette)}
 .brand .wordmark{min-width:0}
 .brand b{font-family:var(--disp);font-size:20px;font-weight:700;letter-spacing:.5px}
 .brand small{display:block;color:var(--ink3);font-size:11px;letter-spacing:.3px;margin-top:-2px}
@@ -193,6 +193,11 @@ tbody tr:hover{background:var(--panel2)}
 <div class="app">
   <aside class="side">
     <div class="brand">
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+        <filter id="paz-logo-palette" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="0 .82 0 0 .075  0 .70 0 0 .225  0 .60 0 0 .34  0 0 0 1 0"/>
+        </filter>
+      </svg>
       <span class="emblem"><img src="paz-services-original.png" alt="Logo oficial de Paz Services"></span>
       <div class="wordmark"><b>PAZ&nbsp;Flota</b><small>Paz Services · Siempre Innovando</small></div>
     </div>
