@@ -1,0 +1,16 @@
+{
+  "name": "PAZ Flota",
+  "short_name": "PAZ Flota",
+  "description": "Telemetria y diagnostico de flota - Paz Services",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c141e",
+  "theme_color": "#0c141e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
