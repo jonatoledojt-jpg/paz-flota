@@ -1,5 +1,5 @@
 // PAZ Flota - service worker (cache-first, para que abra sin señal)
-const CACHE = 'paz-flota-v3';
+const CACHE = 'paz-flota-v4';
 const ASSETS = [
   './',
   './index.html',

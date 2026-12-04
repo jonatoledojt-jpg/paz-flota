@@ -536,7 +536,7 @@ function renderFaults(){
     return `<tr><td style="display:flex;gap:9px;align-items:center"><div class="sev" style="background:${SEV[f.st]}"></div>
       <span class="dtc-code">${f.code}</span></td><td class="muted">${f.mod}</td><td>${f.desc}</td>
       <td><span class="pill ${tp}">${f.t}</span></td>
-      <td>${f.st==="crit"?'<span class="pill p-crit">Crítica</span>':f.st==="warn"?'<span class="pill p-warn">Ámbar</span>':'<span class="pill p-ok">Normal</span>'}</td></tr>`;}).join("");
+      <td>${f.st==="crit"?'<span class="pill p-crit">Crítica</span>':f.st==="warn"?'<span class="pill p-warn">Advertencia</span>':'<span class="pill p-ok">Normal</span>'}</td></tr>`;}).join("");
 }
 
 /* ---------------- intermitentes ---------------- */
